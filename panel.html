@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
 /* Hocanın panel sayfası: solda menü, üstte durum çubuğu, bölümler halinde kartlar.
    Renkler telefon uygulamasıyla aynı: yeşil = takip paneli, gri-mavi = sabit panel. */
@@ -72,7 +73,7 @@ a { color: inherit; }
 /* ---------- üst çubuk ---------- */
 .app { margin-left: 248px; min-height: 100vh; }
 .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 24px 12px;
-  background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  background: var(--bg); border-bottom: 1px solid var(--line); }
 .bar .menu { display: none; }
 .bar .ttl { min-width: 0; }
 .bar .ttl b { display: block; font-size: 1.15rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -160,7 +161,13 @@ a { color: inherit; }
 
 /* harita, anlatım, sözlük */
 .harita { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); height: 260px; background: var(--surface2); }
-.harita iframe { width: 100%; height: 100%; border: 0; display: block; }
+.harita .leaflet-control-attribution { font: 10px var(--font); background: rgba(255,255,255,.75); padding: 1px 6px; border-radius: 6px 0 0 0; }
+.harita .leaflet-control-zoom a { font: 600 18px/30px var(--font); }
+.pin { background: none; border: 0; }
+.pin div { width: 26px; height: 26px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--accent); border: 3px solid #0C1206; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.pin div::after { content: ""; position: absolute; left: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: #0C1206; }
+:root[data-theme="dark"] .harita .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .harita .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5); } }
 .konum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .m .v.sm { font-size: .95rem; font-weight: 600; }
 .card a { color: var(--track); font-weight: 600; text-decoration: none; }
@@ -523,10 +530,7 @@ footer { color: var(--muted); font-size: .8rem; }
 
         <div class="card s6">
           <h2>Panellerin konumu <small>Çağış Kampüsü</small></h2>
-          <div class="harita">
-            <iframe title="Panellerin konumu haritası" loading="lazy" referrerpolicy="no-referrer"
-              src="https://www.openstreetmap.org/export/embed.html?bbox=27.9950%2C39.5330%2C28.0230%2C39.5490&amp;layer=mapnik&amp;marker=39.5410%2C28.0090"></iframe>
-          </div>
+          <div class="harita" id="haritaDiv" role="img" aria-label="Panellerin konumu haritası"></div>
           <div class="konum">
             <div class="m"><div class="l">Yer</div><div class="v sm">Balıkesir Üniversitesi, Çağış</div></div>
             <div class="m"><div class="l">Koordinat</div><div class="v sm">39,541° K · 28,009° D</div></div>
@@ -737,6 +741,7 @@ footer { color: var(--muted); font-size: .8rem; }
 </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 (function () {
   'use strict';
@@ -805,6 +810,7 @@ footer { color: var(--muted); font-size: .8rem; }
     sakla.yaz('panelSekme', id);
     if (kaydir !== false) window.scrollTo(0, 0);
     if (son) requestAnimationFrame(() => ciz(son));   // gizliyken çizilemeyen grafikler şimdi çizilsin
+    if (id === 's-genel') requestAnimationFrame(haritaKur);
   }
   linkler.forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
@@ -814,6 +820,18 @@ footer { color: var(--muted); font-size: .8rem; }
   }));
   addEventListener('hashchange', () => sekmeAc(location.hash.slice(1)));
   document.querySelectorAll('[data-git]').forEach(b => b.addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search + '#' + b.dataset.git); sekmeAc(b.dataset.git); }));
+
+  // ---------- konum haritası (Leaflet + OpenStreetMap) ----------
+  let harita = null;
+  function haritaKur() {
+    if (!window.L || !$('haritaDiv').offsetWidth) return;
+    if (harita) { harita.invalidateSize(); return; }
+    harita = L.map('haritaDiv', { scrollWheelZoom: false, tap: false }).setView([ENLEM, BOYLAM], 15);
+    harita.attributionControl.setPrefix(false);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(harita);
+    L.marker([ENLEM, BOYLAM], { icon: L.divIcon({ className: 'pin', html: '<div></div>', iconSize: [26, 26], iconAnchor: [13, 30], popupAnchor: [0, -28] }) })
+      .addTo(harita).bindPopup('<b>Güneş panelleri</b><br>Balıkesir Üniversitesi, Çağış Kampüsü');
+  }
 
   // ---------- aylık üretim beklentisi (PVGIS, Çağış) ----------
   const AY_KISA = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
