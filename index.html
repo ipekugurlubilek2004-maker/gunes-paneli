@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#0A0C0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Güneş Paneli</title>
+<title>İU Solar</title>
+<meta name="apple-mobile-web-app-title" content="İU Solar">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -45,6 +48,7 @@ body::before { content: ""; position: absolute; left: 0; right: 0; top: 0; heigh
 .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 4px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand .logo { width: 38px; height: 38px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; box-shadow: 0 6px 20px rgba(183,243,74,.35); }
+.brand .logo img { width: 100%; height: 100%; display: block; border-radius: inherit; }
 .brand .logo svg { width: 22px; height: 22px; }
 .brand h1 { font-size: 1.2rem; margin: 0; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
 .brand small { display: block; font-size: .72rem; color: var(--muted); font-weight: 500; }
@@ -200,8 +204,8 @@ nav.tabs button[aria-selected="true"]::after { content: ""; position: absolute; 
 
   <div class="top">
     <div class="brand">
-      <div class="logo"><svg viewBox="0 0 24 24" fill="#0C1206" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></div>
-      <div><h1>Güneş Paneli</h1><small>Sabit ve takip karşılaştırması</small></div>
+      <div class="logo"><img src="icon-192.png" alt="" width="38" height="38"></div>
+      <div><h1>İU Solar</h1><small>Sabit ve takip karşılaştırması</small></div>
     </div>
     <div class="chips">
       <span class="chip" id="cBT"><i></i><span>Bluetooth</span></span>

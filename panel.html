@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Güneş Paneli Karşılaştırma Paneli</title>
+<title>İU Solar</title>
 <!-- Ana ekrana eklenince tam ekran uygulama gibi açılsın -->
 <link rel="manifest" href="panel.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Güneş Paneli">
+<meta name="apple-mobile-web-app-title" content="İU Solar">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#F3F5F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A0C0B" media="(prefers-color-scheme: dark)">
@@ -54,6 +54,7 @@ a { color: inherit; }
   display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 18px) 14px 18px; overflow-y: auto; transition: transform .25s ease; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
 .brand .logo { width: 38px; height: 38px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(183,243,74,.35); flex: none; }
+.brand .logo img { width: 100%; height: 100%; display: block; border-radius: inherit; }
 .brand .logo svg { width: 22px; height: 22px; }
 .brand b { display: block; font-size: 1.08rem; font-weight: 700; line-height: 1.1; }
 .brand small { font-size: .74rem; color: var(--muted); }
@@ -348,8 +349,8 @@ footer { color: var(--muted); font-size: .8rem; }
 <body>
 <aside class="side" id="yan" aria-label="Menü">
   <div class="brand">
-    <div class="logo"><svg viewBox="0 0 24 24" fill="#0C1206" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></div>
-    <div><b>Güneş Paneli</b></div>
+    <div class="logo"><img src="icon-192.png" alt="" width="38" height="38"></div>
+    <div><b>İU Solar</b></div>
   </div>
   <nav>
     <div class="grp">Panel</div>
@@ -806,7 +807,7 @@ footer { color: var(--muted); font-size: .8rem; }
     if (!bolumler.some(b => b.id === id)) id = 's-genel';
     bolumler.forEach(b => b.hidden = b.id !== id);
     linkler.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
-    const a = linkler.find(l => l.getAttribute('href') === '#' + id); if (a) { $('barBaslik').textContent = a.dataset.ad; document.title = a.dataset.ad + ' · Güneş Paneli'; }
+    const a = linkler.find(l => l.getAttribute('href') === '#' + id); if (a) { $('barBaslik').textContent = a.dataset.ad; document.title = a.dataset.ad + ' · İU Solar'; }
     sakla.yaz('panelSekme', id);
     if (kaydir !== false) window.scrollTo(0, 0);
     if (son) requestAnimationFrame(() => ciz(son));   // gizliyken çizilemeyen grafikler şimdi çizilsin
@@ -1000,7 +1001,7 @@ footer { color: var(--muted); font-size: .8rem; }
     u.forEach(x => {
       if (bildirilen.has(x.k)) return;
       bildirilen.add(x.k);
-      if ('Notification' in window && Notification.permission === 'granted') { try { new Notification('Güneş Paneli: ' + x.b, { body: x.a, icon: 'icon-192.png', tag: x.k }); } catch (e) {} }
+      if ('Notification' in window && Notification.permission === 'granted') { try { new Notification('İU Solar: ' + x.b, { body: x.a, icon: 'icon-192.png', tag: x.k }); } catch (e) {} }
     });
     Array.from(bildirilen).forEach(k => { if (!simdiki.has(k)) bildirilen.delete(k); });
     // günlük kazanç kartı hedefe göre renk

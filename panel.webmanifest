@@ -1,6 +1,6 @@
 {
-  "name": "Güneş Paneli İzleme",
-  "short_name": "Güneş Paneli",
+  "name": "İU Solar · Güneş Paneli İzleme",
+  "short_name": "İU Solar",
   "description": "Sabit ve güneş takipli panel karşılaştırması: canlı veriler",
   "lang": "tr",
   "start_url": "panel.html?kanal=3595625",
